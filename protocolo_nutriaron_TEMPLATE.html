@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protocolo — Nutriaron</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Syne:wght@400;600;700&family=Instrument+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #2a2a2a;
+    --gold: #c9a84c;
+    --gold-dim: #8a6f2e;
+    --white: #f0ede8;
+    --gray: #888888;
+    --gray-light: #555555;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--white); font-family: 'Instrument Sans', sans-serif; font-size: 16px; line-height: 1.7; min-height: 100vh; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+  /* ── EDIT MODE HIGHLIGHT ── */
+  [data-campo] {
+    background: rgba(201,168,76,0.12);
+    border: 1px dashed var(--gold-dim);
+    border-radius: 3px;
+    padding: 1px 4px;
+    color: var(--gold);
+    font-style: italic;
+    cursor: text;
+    outline: none;
+    transition: background 0.2s;
+    min-width: 40px;
+    display: inline-block;
+  }
+  [data-campo]:focus {
+    background: rgba(201,168,76,0.22);
+    border-color: var(--gold);
+    color: var(--white);
+    font-style: normal;
+  }
+  [data-campo]:not(:empty) {
+    background: transparent;
+    border-color: transparent;
+    color: inherit;
+    font-style: inherit;
+  }
+
+  /* EDIT BANNER */
+  .edit-banner {
+    background: #1a1200;
+    border-bottom: 1px solid var(--gold-dim);
+    padding: 10px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .edit-banner-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .edit-banner-text span { color: #888; font-style: italic; text-transform: none; letter-spacing: 0; }
+  .btn-limpar {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    background: none;
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    padding: 6px 16px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-limpar:hover { background: var(--gold); color: #0a0a0a; }
+
+  /* ── HEADER ── */
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 28px 40px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .logo-name { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 900; letter-spacing: 0.12em; color: var(--white); text-transform: uppercase; }
+  .logo-sub { font-family: 'Syne', sans-serif; font-size: 9px; letter-spacing: 0.25em; color: var(--gold); text-transform: uppercase; margin-top: 3px; }
+  .client-label { font-family: 'Syne', sans-serif; font-size: 9px; letter-spacing: 0.2em; color: var(--gray); text-transform: uppercase; margin-bottom: 3px; text-align:right; }
+  .client-name-display { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--white); text-align:right; }
+
+  /* ── HERO ── */
+  .hero { background: linear-gradient(135deg, #111 0%, #1a1500 50%, #111 100%); border-bottom: 1px solid var(--border); padding: 32px 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .hero-info { display: flex; gap: 40px; flex-wrap: wrap; }
+  .hero-stat { display: flex; flex-direction: column; gap: 4px; }
+  .hero-stat-label { font-family: 'Syne', sans-serif; font-size: 9px; letter-spacing: 0.2em; color: var(--gray); text-transform: uppercase; }
+  .hero-stat-value { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--gold); }
+  .hero-badge { background: var(--gold); color: #0a0a0a; font-family: 'Syne', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; padding: 8px 20px; border-radius: 2px; white-space: nowrap; }
+
+  /* ── TABS ── */
+  .tabs-wrapper { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 40px; display: flex; }
+  .tab { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gray); padding: 18px 24px; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.25s; background: none; border-top: none; border-left: none; border-right: none; white-space: nowrap; }
+  .tab:hover { color: var(--white); }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* ── CONTENT ── */
+  .content { max-width: 900px; margin: 0 auto; padding: 48px 40px 80px; }
+  .panel { display: none; animation: fadeUp 0.4s ease both; }
+  .panel.active { display: block; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 900; color: var(--white); margin-bottom: 6px; }
+  .section-desc { font-size: 15px; color: var(--gray); margin-bottom: 40px; font-style: italic; }
+  .divider { height: 1px; background: linear-gradient(90deg, var(--gold), transparent); margin-bottom: 40px; width: 200px; }
+
+  /* ── MACRO BAR ── */
+  .macro-bar { background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; padding: 24px 28px; display: flex; gap: 32px; flex-wrap: wrap; margin-bottom: 40px; align-items: center; }
+  .macro-item { display: flex; flex-direction: column; gap: 4px; }
+  .macro-label { font-family: 'Syne', sans-serif; font-size: 9px; letter-spacing: 0.2em; color: var(--gray); text-transform: uppercase; }
+  .macro-value { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: var(--gold); }
+  .macro-unit { font-family: 'Syne', sans-serif; font-size: 10px; color: var(--gray-light); }
+
+  /* ── MEAL CARD ── */
+  .meal-card { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 4px; padding: 24px 28px; margin-bottom: 16px; }
+  .meal-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
+  .meal-name { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; color: var(--white); }
+  .meal-time { font-family: 'Syne', sans-serif; font-size: 10px; letter-spacing: 0.15em; color: var(--gold); text-transform: uppercase; }
+  .meal-kcal { font-family: 'Syne', sans-serif; font-size: 10px; letter-spacing: 0.1em; color: var(--gray); text-transform: uppercase; }
+  .meal-items { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .meal-items li { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+  .meal-items li:last-child { border-bottom: none; }
+  .meal-items li span { font-family: 'Syne', sans-serif; font-size: 12px; color: var(--gold); font-weight: 600; }
+  .meal-note { margin-top: 12px; font-size: 13px; color: var(--gray); font-style: italic; padding-top: 12px; border-top: 1px solid var(--border); }
+
+  /* ── ADD BUTTONS ── */
+  .btn-add-item {
+    margin-top: 12px;
+    background: none;
+    border: 1px dashed var(--gold-dim);
+    color: var(--gold-dim);
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: block;
+    width: 100%;
+  }
+  .btn-add-item:hover { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.06); }
+  .btn-add-meal {
+    width: 100%;
+    background: none;
+    border: 1px dashed var(--gold-dim);
+    color: var(--gold-dim);
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 16px;
+  }
+  .btn-add-meal:hover { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.06); }
+
+  /* ── TRAINING ── */
+  .training-day { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; margin-bottom: 16px; overflow: hidden; }
+  .training-day-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; cursor: pointer; background: var(--surface2); transition: background 0.2s; gap: 16px; }
+  .training-day-header:hover { background: #222; }
+  .training-day-title { display: flex; align-items: center; gap: 16px; }
+  .day-badge { background: var(--gold); color: #0a0a0a; font-family: 'Syne', sans-serif; font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 10px; border-radius: 2px; white-space: nowrap; }
+  .day-focus { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; color: var(--white); }
+  .day-volume { font-family: 'Syne', sans-serif; font-size: 10px; color: var(--gray); letter-spacing: 0.1em; }
+  .toggle-icon { color: var(--gold); font-size: 18px; transition: transform 0.3s; flex-shrink: 0; }
+  .training-day.open .toggle-icon { transform: rotate(180deg); }
+  .training-day-body { display: none; padding: 0 24px 20px; }
+  .training-day.open .training-day-body { display: block; }
+
+  .exercise-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  .exercise-table th { font-family: 'Syne', sans-serif; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gray); padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  .exercise-table td { padding: 10px 12px; font-size: 14px; color: var(--white); border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .exercise-table tr:last-child td { border-bottom: none; }
+  .exercise-table tr:hover td { background: var(--surface2); }
+  .ex-detail { font-family: 'Syne', sans-serif; font-size: 11px; color: var(--gold); font-weight: 600; }
+  .ex-rest { font-family: 'Syne', sans-serif; font-size: 11px; color: var(--gray); }
+
+  /* ── NOTES ── */
+  .notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px; }
+  .note-card { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 22px 24px; }
+  .note-card-title { font-family: 'Syne', sans-serif; font-size: 10px; letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase; margin-bottom: 12px; }
+  .note-card p, .note-card ul li { font-size: 15px; color: #ccc; line-height: 1.7; }
+  .note-card ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .note-card ul li { padding-left: 16px; position: relative; }
+  .note-card ul li::before { content: "—"; position: absolute; left: 0; color: var(--gold); font-size: 12px; }
+
+  /* ── FOOTER ── */
+  footer { border-top: 1px solid var(--border); padding: 28px 40px; display: flex; align-items: center; justify-content: space-between; background: var(--surface); flex-wrap: wrap; gap: 16px; }
+  .footer-logo { font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: var(--gray); text-transform: uppercase; }
+  .footer-contact { font-family: 'Syne', sans-serif; font-size: 11px; color: var(--gray); letter-spacing: 0.08em; text-align: right; }
+  .footer-contact a { color: var(--gold); text-decoration: none; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 640px) {
+    .edit-banner, header, .hero, .tabs-wrapper, .content, footer { padding-left: 20px; padding-right: 20px; }
+    .hero { flex-direction: column; align-items: flex-start; }
+    .notes-grid { grid-template-columns: 1fr; }
+    .exercise-table th:nth-child(4), .exercise-table td:nth-child(4) { display: none; }
+    .tab { padding: 16px 14px; font-size: 10px; }
+    body { font-size: 14px; }
+    .section-title { font-size: 28px; }
+    .meal-items li { font-size: 14px; }
+    .note-card p, .note-card ul li { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- EDIT BANNER -->
+<div class="edit-banner">
+  <div class="edit-banner-text">
+    Modo edição ativo &nbsp;·&nbsp; <span>Clique nos campos destacados em dourado para preencher</span>
+  </div>
+  <button class="btn-limpar" onclick="limparTudo()">↺ Limpar tudo</button>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-name">Nutriaron</div>
+    <div class="logo-sub">Nutrição · Treino · Resultado</div>
+  </div>
+  <div class="header-right">
+    <div class="client-label">Protocolo de</div>
+    <div class="client-name-display">
+      <span contenteditable="true" data-campo="nome-cliente" data-placeholder="Nome do Cliente">Nome do Cliente</span>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-info">
+    <div class="hero-stat">
+      <div class="hero-stat-label">Objetivo</div>
+      <div class="hero-stat-value" style="font-size:16px;margin-top:2px;">
+        <span contenteditable="true" data-campo="objetivo" data-placeholder="Ex: Emagrecimento">Objetivo</span>
+      </div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-label">Duração</div>
+      <div class="hero-stat-value">
+        <span contenteditable="true" data-campo="duracao" data-placeholder="30 dias">__ dias</span>
+      </div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-label">Início</div>
+      <div class="hero-stat-value" style="font-size:16px;margin-top:2px;">
+        <span contenteditable="true" data-campo="inicio" data-placeholder="DD/MM/AAAA">DD/MM/AAAA</span>
+      </div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-label">Revisão</div>
+      <div class="hero-stat-value" style="font-size:16px;margin-top:2px;">
+        <span contenteditable="true" data-campo="revisao" data-placeholder="DD/MM/AAAA">DD/MM/AAAA</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-badge">Protocolo Individualizado</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-wrapper">
+  <button class="tab active" onclick="switchTab('dieta', this)">Dieta</button>
+  <button class="tab" onclick="switchTab('treino', this)">Treino</button>
+  <button class="tab" onclick="switchTab('orientacoes', this)">Orientações</button>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- ── DIETA ── -->
+  <div id="panel-dieta" class="panel active">
+    <div class="section-title">Plano Alimentar</div>
+    <div class="section-desc">Protocolo individualizado — respeita sua rotina e preferências</div>
+    <div class="divider"></div>
+
+    <div class="macro-bar">
+      <div class="macro-item">
+        <div class="macro-label">Calorias / dia</div>
+        <div class="macro-value"><span contenteditable="true" data-campo="kcal" data-placeholder="0000">____</span><span class="macro-unit"> kcal</span></div>
+      </div>
+      <div class="macro-item">
+        <div class="macro-label">Proteína</div>
+        <div class="macro-value"><span contenteditable="true" data-campo="ptn" data-placeholder="000">___</span><span class="macro-unit"> g</span></div>
+      </div>
+      <div class="macro-item">
+        <div class="macro-label">Carboidrato</div>
+        <div class="macro-value"><span contenteditable="true" data-campo="cho" data-placeholder="000">___</span><span class="macro-unit"> g</span></div>
+      </div>
+      <div class="macro-item">
+        <div class="macro-label">Gordura</div>
+        <div class="macro-value"><span contenteditable="true" data-campo="fat" data-placeholder="00">__</span><span class="macro-unit"> g</span></div>
+      </div>
+    </div>
+
+    <!-- Refeições container -->
+    <div id="refeicoes-container">
+
+      <!-- REFEIÇÃO TEMPLATE (repetir quantas vezes precisar) -->
+      <div class="meal-card">
+        <div class="meal-header">
+          <div>
+            <div class="meal-time"><span contenteditable="true" data-campo="r1-horario" data-placeholder="07h00">__h__</span> — <span contenteditable="true" data-campo="r1-tipo" data-placeholder="Café da manhã">Tipo da refeição</span></div>
+            <div class="meal-name">Refeição 1</div>
+          </div>
+          <div class="meal-kcal">~<span contenteditable="true" data-campo="r1-kcal" data-placeholder="000">___</span> kcal</div>
+        </div>
+        <ul class="meal-items" id="itens-r1">
+          <li><span contenteditable="true" data-campo="r1-a1" data-placeholder="Alimento">Alimento</span> <span><span contenteditable="true" data-campo="r1-q1" data-placeholder="Qtd">Qtd</span></span></li>
+          <li><span contenteditable="true" data-campo="r1-a2" data-placeholder="Alimento">Alimento</span> <span><span contenteditable="true" data-campo="r1-q2" data-placeholder="Qtd">Qtd</span></span></li>
+          <li><span contenteditable="true" data-campo="r1-a3" data-placeholder="Alimento">Alimento</span> <span><span contenteditable="true" data-campo="r1-q3" data-placeholder="Qtd">Qtd</span></span></li>
+        </ul>
+        <button class="btn-add-item" onclick="addItem(this)">+ Adicionar alimento</button>
+        <div class="meal-note" style="display:none;"></div>
+      </div>
+
+      <div class="meal-card">
+        <div class="meal-header">
+          <div>
+            <div class="meal-time"><span contenteditable="true" data-campo="r2-horario" data-placeholder="10h00">__h__</span> — <span contenteditable="true" data-campo="r2-tipo" data-placeholder="Lanche">Tipo da refeição</span></div>
+            <div class="meal-name">Refeição 2</div>
+          </div>
+          <div class="meal-kcal">~<span contenteditable="true" data-campo="r2-kcal" data-placeholder="000">___</span> kcal</div>
+        </div>
+        <ul class="meal-items">
+          <li><span contenteditable="true" data-campo="r2-a1" data-placeholder="Alimento">Alimento</span> <span><span contenteditable="true" data-campo="r2-q1" data-placeholder="Qtd">Qtd</span></span></li>
+          <li><span contenteditable="true" data-campo="r2-a2" data-placeholder="Alimento">Alimento</span> <span><span contenteditable="true" data-campo="r2-q2" data-placeholder="Qtd">Qtd</span></span></li>
+        </ul>
+        <button class="btn-add-item" onclick="addItem(this)">+ Adicionar alimento</button>
+      </div>
+
+      <div class="meal-card">
+        <div class="meal-header">
+          <div>
+            <div class="meal-time"><span contenteditable="true" data-campo="r3-horario" data-placeholder="13h00">__h__</span> — <span contenteditable="true" data-campo="r3-tipo" data-placeholder="Almoço">Tipo da refeição</span></div>
+            <div class="meal-name">Refeição 3</div>
+          </div>
+          <div class="meal-kcal">~<span contenteditable="true" data-campo="r3-kcal" data-placeholder="000">___</span> kcal</div>
+        </div>
+        <ul class="meal-items">
+          <li><span contenteditable="true" data-campo="r3-a1" data-placeholder="Alimento">Alimento</span> <span><span contenteditable="true" data-campo="r3-q1" data-placeholder="Qtd">Qtd</span></span></li>
+          <li><span contenteditable="true" data-campo="r3-a2" data-placeholder="Alimento">Alimento</span> <span><span contenteditable="true" data-campo="r3-q2" data-placeholder="Qtd">Qtd</span></span></li>
+          <li><span contenteditable="true" data-campo="r3-a3" data-placeholder="Alimento">Alimento</span> <span><span contenteditable="true" data-campo="r3-q3" data-placeholder="Qtd">Qtd</span></span></li>
+          <li><span contenteditable="true" data-campo="r3-a4" data-placeholder="Alimento">Alimento</span> <span><span contenteditable="true" data-campo="r3-q4" data-placeholder="Qtd">Qtd</span></span></li>
+        </ul>
+        <button class="btn-add-item" onclick="addItem(this)">+ Adicionar alimento</button>
+      </div>
+
+      <div class="meal-card">
+        <div class="meal-header">
+          <div>
+            <div class="meal-time"><span contenteditable="true" data-campo="r4-horario" data-placeholder="16h30">__h__</span> — <span contenteditable="true" data-campo="r4-tipo" data-placeholder="Lanche da tarde">Tipo da refeição</span></div>
+            <div class="meal-name">Refeição 4</div>
+          </div>
+          <div class="meal-kcal">~<span contenteditable="true" data-campo="r4-kcal" data-placeholder="000">___</span> kcal</div>
+        </div>
+        <ul class="meal-items">
+          <li><span contenteditable="true" data-campo="r4-a1" data-placeholder="Alimento">Alimento</span> <span><span contenteditable="true" data-campo="r4-q1" data-placeholder="Qtd">Qtd</span></span></li>
+          <li><span contenteditable="true" data-campo="r4-a2" data-placeholder="Alimento">Alimento</span> <span><span contenteditable="true" data-campo="r4-q2" data-placeholder="Qtd">Qtd</span></span></li>
+        </ul>
+        <button class="btn-add-item" onclick="addItem(this)">+ Adicionar alimento</button>
+      </div>
+
+      <div class="meal-card">
+        <div class="meal-header">
+          <div>
+            <div class="meal-time"><span contenteditable="true" data-campo="r5-horario" data-placeholder="20h00">__h__</span> — <span contenteditable="true" data-campo="r5-tipo" data-placeholder="Jantar">Tipo da refeição</span></div>
+            <div class="meal-name">Refeição 5</div>
+          </div>
+          <div class="meal-kcal">~<span contenteditable="true" data-campo="r5-kcal" data-placeholder="000">___</span> kcal</div>
+        </div>
+        <ul class="meal-items">
+          <li><span contenteditable="true" data-campo="r5-a1" data-placeholder="Alimento">Alimento</span> <span><span contenteditable="true" data-campo="r5-q1" data-placeholder="Qtd">Qtd</span></span></li>
+          <li><span contenteditable="true" data-campo="r5-a2" data-placeholder="Alimento">Alimento</span> <span><span contenteditable="true" data-campo="r5-q2" data-placeholder="Qtd">Qtd</span></span></li>
+          <li><span contenteditable="true" data-campo="r5-a3" data-placeholder="Alimento">Alimento</span> <span><span contenteditable="true" data-campo="r5-q3" data-placeholder="Qtd">Qtd</span></span></li>
+        </ul>
+        <button class="btn-add-item" onclick="addItem(this)">+ Adicionar alimento</button>
+      </div>
+
+    </div><!-- /refeicoes-container -->
+
+    <button class="btn-add-meal" onclick="addRefeicao()">+ Adicionar refeição</button>
+  </div>
+
+  <!-- ── TREINO ── -->
+  <div id="panel-treino" class="panel">
+    <div class="section-title">Plano de Treino</div>
+    <div class="section-desc"><span contenteditable="true" data-campo="treino-desc" data-placeholder="Ex: Divisão Push/Pull/Legs — 5 dias por semana">Descrição da divisão de treino</span></div>
+    <div class="divider"></div>
+
+    <div id="dias-container">
+
+      <!-- DIA A -->
+      <div class="training-day open">
+        <div class="training-day-header" onclick="toggleDay(this)">
+          <div class="training-day-title">
+            <div class="day-badge"><span contenteditable="true" data-campo="d1-dia" data-placeholder="Segunda">Dia</span></div>
+            <div class="day-focus"><span contenteditable="true" data-campo="d1-foco" data-placeholder="Push — Peito · Ombro · Tríceps">Foco do treino</span></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:20px;">
+            <div class="day-volume"><span contenteditable="true" data-campo="d1-vol" data-placeholder="6 exercícios · ~50 min">__ exercícios · ~__ min</span></div>
+            <div class="toggle-icon">▾</div>
+          </div>
+        </div>
+        <div class="training-day-body">
+          <table class="exercise-table">
+            <thead><tr><th>Exercício</th><th>Séries × Reps</th><th>Descanso</th><th>Observação</th></tr></thead>
+            <tbody id="ex-d1">
+              <tr>
+                <td contenteditable="true" data-campo="d1-e1" data-placeholder="Nome do exercício">Exercício</td>
+                <td class="ex-detail" contenteditable="true" data-campo="d1-e1-sr" data-placeholder="4 × 10">_ × _</td>
+                <td class="ex-rest" contenteditable="true" data-campo="d1-e1-ds" data-placeholder="60s">__s</td>
+                <td style="font-size:12px;color:var(--gray);" contenteditable="true" data-campo="d1-e1-obs" data-placeholder="Observação">—</td>
+              </tr>
+              <tr>
+                <td contenteditable="true" data-campo="d1-e2" data-placeholder="Nome do exercício">Exercício</td>
+                <td class="ex-detail" contenteditable="true" data-campo="d1-e2-sr" data-placeholder="4 × 10">_ × _</td>
+                <td class="ex-rest" contenteditable="true" data-campo="d1-e2-ds" data-placeholder="60s">__s</td>
+                <td style="font-size:12px;color:var(--gray);" contenteditable="true" data-campo="d1-e2-obs" data-placeholder="Observação">—</td>
+              </tr>
+              <tr>
+                <td contenteditable="true" data-campo="d1-e3" data-placeholder="Nome do exercício">Exercício</td>
+                <td class="ex-detail" contenteditable="true" data-campo="d1-e3-sr" data-placeholder="4 × 10">_ × _</td>
+                <td class="ex-rest" contenteditable="true" data-campo="d1-e3-ds" data-placeholder="60s">__s</td>
+                <td style="font-size:12px;color:var(--gray);" contenteditable="true" data-campo="d1-e3-obs" data-placeholder="Observação">—</td>
+              </tr>
+            </tbody>
+          </table>
+          <button class="btn-add-item" onclick="addExercicio(this)" style="margin-top:12px;">+ Adicionar exercício</button>
+        </div>
+      </div>
+
+      <!-- DIA B -->
+      <div class="training-day">
+        <div class="training-day-header" onclick="toggleDay(this)">
+          <div class="training-day-title">
+            <div class="day-badge"><span contenteditable="true" data-campo="d2-dia" data-placeholder="Terça">Dia</span></div>
+            <div class="day-focus"><span contenteditable="true" data-campo="d2-foco" data-placeholder="Pull — Costas · Bíceps">Foco do treino</span></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:20px;">
+            <div class="day-volume"><span contenteditable="true" data-campo="d2-vol" data-placeholder="6 exercícios · ~50 min">__ exercícios · ~__ min</span></div>
+            <div class="toggle-icon">▾</div>
+          </div>
+        </div>
+        <div class="training-day-body">
+          <table class="exercise-table">
+            <thead><tr><th>Exercício</th><th>Séries × Reps</th><th>Descanso</th><th>Observação</th></tr></thead>
+            <tbody>
+              <tr>
+                <td contenteditable="true" data-placeholder="Nome do exercício">Exercício</td>
+                <td class="ex-detail" contenteditable="true" data-placeholder="4 × 10">_ × _</td>
+                <td class="ex-rest" contenteditable="true" data-placeholder="60s">__s</td>
+                <td style="font-size:12px;color:var(--gray);" contenteditable="true" data-placeholder="Observação">—</td>
+              </tr>
+              <tr>
+                <td contenteditable="true" data-placeholder="Nome do exercício">Exercício</td>
+                <td class="ex-detail" contenteditable="true" data-placeholder="4 × 10">_ × _</td>
+                <td class="ex-rest" contenteditable="true" data-placeholder="60s">__s</td>
+                <td style="font-size:12px;color:var(--gray);" contenteditable="true" data-placeholder="Observação">—</td>
+              </tr>
+              <tr>
+                <td contenteditable="true" data-placeholder="Nome do exercício">Exercício</td>
+                <td class="ex-detail" contenteditable="true" data-placeholder="4 × 10">_ × _</td>
+                <td class="ex-rest" contenteditable="true" data-placeholder="60s">__s</td>
+                <td style="font-size:12px;color:var(--gray);" contenteditable="true" data-placeholder="Observação">—</td>
+              </tr>
+            </tbody>
+          </table>
+          <button class="btn-add-item" onclick="addExercicio(this)" style="margin-top:12px;">+ Adicionar exercício</button>
+        </div>
+      </div>
+
+      <!-- DIA C -->
+      <div class="training-day">
+        <div class="training-day-header" onclick="toggleDay(this)">
+          <div class="training-day-title">
+            <div class="day-badge"><span contenteditable="true" data-campo="d3-dia" data-placeholder="Quarta">Dia</span></div>
+            <div class="day-focus"><span contenteditable="true" data-campo="d3-foco" data-placeholder="Legs — Quadríceps · Posterior">Foco do treino</span></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:20px;">
+            <div class="day-volume"><span contenteditable="true" data-campo="d3-vol" data-placeholder="6 exercícios · ~55 min">__ exercícios · ~__ min</span></div>
+            <div class="toggle-icon">▾</div>
+          </div>
+        </div>
+        <div class="training-day-body">
+          <table class="exercise-table">
+            <thead><tr><th>Exercício</th><th>Séries × Reps</th><th>Descanso</th><th>Observação</th></tr></thead>
+            <tbody>
+              <tr>
+                <td contenteditable="true" data-placeholder="Nome do exercício">Exercício</td>
+                <td class="ex-detail" contenteditable="true" data-placeholder="4 × 10">_ × _</td>
+                <td class="ex-rest" contenteditable="true" data-placeholder="60s">__s</td>
+                <td style="font-size:12px;color:var(--gray);" contenteditable="true" data-placeholder="Observação">—</td>
+              </tr>
+              <tr>
+                <td contenteditable="true" data-placeholder="Nome do exercício">Exercício</td>
+                <td class="ex-detail" contenteditable="true" data-placeholder="4 × 10">_ × _</td>
+                <td class="ex-rest" contenteditable="true" data-placeholder="60s">__s</td>
+                <td style="font-size:12px;color:var(--gray);" contenteditable="true" data-placeholder="Observação">—</td>
+              </tr>
+              <tr>
+                <td contenteditable="true" data-placeholder="Nome do exercício">Exercício</td>
+                <td class="ex-detail" contenteditable="true" data-placeholder="4 × 10">_ × _</td>
+                <td class="ex-rest" contenteditable="true" data-placeholder="60s">__s</td>
+                <td style="font-size:12px;color:var(--gray);" contenteditable="true" data-placeholder="Observação">—</td>
+              </tr>
+            </tbody>
+          </table>
+          <button class="btn-add-item" onclick="addExercicio(this)" style="margin-top:12px;">+ Adicionar exercício</button>
+        </div>
+      </div>
+
+    </div><!-- /dias-container -->
+
+    <button class="btn-add-meal" onclick="addDia()">+ Adicionar dia de treino</button>
+
+    <div style="margin-top:8px;padding:18px 22px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;font-size:13px;color:var(--gray);" contenteditable="true" data-campo="treino-obs" data-placeholder="Observação geral sobre descanso, cardio, etc.">
+      Observação geral sobre descanso / cardio
+    </div>
+  </div>
+
+  <!-- ── ORIENTAÇÕES ── -->
+  <div id="panel-orientacoes" class="panel">
+    <div class="section-title">Orientações Gerais</div>
+    <div class="section-desc">Leia com atenção — aqui está o que faz diferença fora da academia</div>
+    <div class="divider"></div>
+
+    <div class="notes-grid">
+      <div class="note-card">
+        <div class="note-card-title">Hidratação</div>
+        <ul>
+          <li contenteditable="true" data-placeholder="Orientação">Orientação 1</li>
+          <li contenteditable="true" data-placeholder="Orientação">Orientação 2</li>
+          <li contenteditable="true" data-placeholder="Orientação">Orientação 3</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <div class="note-card-title">Sono e Recuperação</div>
+        <ul>
+          <li contenteditable="true" data-placeholder="Orientação">Orientação 1</li>
+          <li contenteditable="true" data-placeholder="Orientação">Orientação 2</li>
+          <li contenteditable="true" data-placeholder="Orientação">Orientação 3</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <div class="note-card-title">Refeição Livre</div>
+        <p contenteditable="true" data-placeholder="Descreva a política de refeição livre...">Descreva a política de refeição livre para este cliente.</p>
+      </div>
+      <div class="note-card">
+        <div class="note-card-title">Suplementação</div>
+        <ul>
+          <li contenteditable="true" data-placeholder="Suplemento e dose">Suplemento 1</li>
+          <li contenteditable="true" data-placeholder="Suplemento e dose">Suplemento 2</li>
+          <li contenteditable="true" data-placeholder="Suplemento e dose">Suplemento 3</li>
+        </ul>
+      </div>
+      <div class="note-card" style="grid-column: 1 / -1;">
+        <div class="note-card-title">Check-in Semanal</div>
+        <p contenteditable="true" data-placeholder="Instruções de check-in...">Instruções de check-in semanal para este cliente.</p>
+      </div>
+    </div>
+
+    <div style="background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:4px;padding:24px 28px;">
+      <div style="font-family:'Syne',sans-serif;font-size:9px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:10px;">Contato direto</div>
+      <p style="font-size:14px;color:#ccc;line-height:1.7;" contenteditable="true" data-placeholder="Mensagem de contato...">Dúvida, dificuldade ou ajuste pontual — me manda mensagem. O acompanhamento não acaba na entrega do protocolo. Estou disponível durante todo o processo.</p>
+      <p style="margin-top:12px;font-family:'Syne',sans-serif;font-size:12px;color:var(--gold);">nutriaron.com &nbsp;·&nbsp; @nutriaron</p>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Nutriaron</div>
+  <div class="footer-contact">
+    Daniel Aron — CRN · CREF<br>
+    <a href="https://nutriaron.com">nutriaron.com</a> · <a href="https://instagram.com/nutriaron">@nutriaron</a>
+  </div>
+</footer>
+
+<script>
+  let refeicaoCount = 5;
+  let diaCount = 3;
+
+  function switchTab(name, el) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    el.classList.add('active');
+  }
+
+  function toggleDay(header) {
+    header.closest('.training-day').classList.toggle('open');
+  }
+
+  function addItem(btn) {
+    const ul = btn.previousElementSibling.tagName === 'UL'
+      ? btn.previousElementSibling
+      : btn.closest('.meal-card').querySelector('ul');
+    const li = document.createElement('li');
+    li.innerHTML = `<span contenteditable="true" data-placeholder="Alimento">Alimento</span> <span><span contenteditable="true" data-placeholder="Qtd">Qtd</span></span>`;
+    ul.appendChild(li);
+    li.querySelector('[contenteditable]').focus();
+  }
+
+  function addExercicio(btn) {
+    const tbody = btn.previousElementSibling.querySelector('tbody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td contenteditable="true" data-placeholder="Nome do exercício">Exercício</td>
+      <td class="ex-detail" contenteditable="true" data-placeholder="4 × 10">_ × _</td>
+      <td class="ex-rest" contenteditable="true" data-placeholder="60s">__s</td>
+      <td style="font-size:12px;color:var(--gray);" contenteditable="true" data-placeholder="Observação">—</td>`;
+    tbody.appendChild(tr);
+    tr.querySelector('[contenteditable]').focus();
+  }
+
+  function addRefeicao() {
+    refeicaoCount++;
+    const n = refeicaoCount;
+    const div = document.createElement('div');
+    div.className = 'meal-card';
+    div.innerHTML = `
+      <div class="meal-header">
+        <div>
+          <div class="meal-time"><span contenteditable="true" data-placeholder="__h__">__h__</span> — <span contenteditable="true" data-placeholder="Tipo da refeição">Tipo da refeição</span></div>
+          <div class="meal-name">Refeição ${n}</div>
+        </div>
+        <div class="meal-kcal">~<span contenteditable="true" data-placeholder="000">___</span> kcal</div>
+      </div>
+      <ul class="meal-items">
+        <li><span contenteditable="true" data-placeholder="Alimento">Alimento</span> <span><span contenteditable="true" data-placeholder="Qtd">Qtd</span></span></li>
+        <li><span contenteditable="true" data-placeholder="Alimento">Alimento</span> <span><span contenteditable="true" data-placeholder="Qtd">Qtd</span></span></li>
+      </ul>
+      <button class="btn-add-item" onclick="addItem(this)">+ Adicionar alimento</button>`;
+    document.getElementById('refeicoes-container').appendChild(div);
+  }
+
+  function addDia() {
+    diaCount++;
+    const n = diaCount;
+    const div = document.createElement('div');
+    div.className = 'training-day open';
+    div.innerHTML = `
+      <div class="training-day-header" onclick="toggleDay(this)">
+        <div class="training-day-title">
+          <div class="day-badge"><span contenteditable="true" data-placeholder="Dia">Dia</span></div>
+          <div class="day-focus"><span contenteditable="true" data-placeholder="Foco do treino">Foco do treino</span></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:20px;">
+          <div class="day-volume"><span contenteditable="true" data-placeholder="__ exercícios · ~__ min">__ exercícios · ~__ min</span></div>
+          <div class="toggle-icon">▾</div>
+        </div>
+      </div>
+      <div class="training-day-body">
+        <table class="exercise-table">
+          <thead><tr><th>Exercício</th><th>Séries × Reps</th><th>Descanso</th><th>Observação</th></tr></thead>
+          <tbody>
+            <tr>
+              <td contenteditable="true" data-placeholder="Nome do exercício">Exercício</td>
+              <td class="ex-detail" contenteditable="true" data-placeholder="4 × 10">_ × _</td>
+              <td class="ex-rest" contenteditable="true" data-placeholder="60s">__s</td>
+              <td style="font-size:12px;color:var(--gray);" contenteditable="true" data-placeholder="Observação">—</td>
+            </tr>
+          </tbody>
+        </table>
+        <button class="btn-add-item" onclick="addExercicio(this)" style="margin-top:12px;">+ Adicionar exercício</button>
+      </div>`;
+    document.getElementById('dias-container').appendChild(div);
+  }
+
+  function limparTudo() {
+    if (!confirm('Limpar todos os campos e voltar ao template em branco?')) return;
+    document.querySelectorAll('[contenteditable]').forEach(el => {
+      el.textContent = el.dataset.placeholder || '';
+    });
+  }
+</script>
+</body>
+</html>
